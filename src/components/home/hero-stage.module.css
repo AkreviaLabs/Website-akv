@@ -1,0 +1,735 @@
+/* Hero stage: ported from the approved mockup (hero-a-interactive.html).
+   Root font-size is 112.5%, so sizes are in px to match the mockup. */
+
+.stage {
+  --line: rgba(0, 36, 107, 0.09);
+  --line2: var(--border);
+  --muted-text: var(--muted-foreground);
+  --track: rgba(0, 36, 107, 0.1);
+  --dot-off: rgba(0, 36, 107, 0.2);
+  padding: 16px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(0, 36, 107, 0.04), 0 20px 40px -20px rgba(0, 36, 107, 0.15);
+  color: var(--text);
+  text-align: left;
+}
+
+/* top row */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 12px;
+}
+.t {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #6b7794;
+}
+.hint {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px dashed var(--sky-300);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lblM,
+.hintHover,
+.mb {
+  display: none;
+}
+@media (hover: hover) {
+  .hintHover {
+    display: inline-flex;
+  }
+  .hintTap {
+    display: none;
+  }
+}
+
+.seg {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--background);
+  border: 1px solid var(--line);
+}
+.seg button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+.seg button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 36, 107, 0.12), 0 0 0 1px var(--line);
+}
+.d {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.b .d {
+  background: var(--problem);
+}
+.a .d {
+  background: var(--ok);
+}
+
+/* cards grid */
+.slots {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 48px;
+}
+.slot {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  position: relative;
+  height: 120px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.slot:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.stage[data-peeking] .slot:not([data-peek]) {
+  opacity: 0.45;
+}
+.slot[data-face="solved"][data-peek] .af {
+  opacity: 0;
+}
+.slot[data-face="solved"][data-peek] .bf {
+  opacity: 1;
+}
+.slot[data-face="problem"][data-peek] .bf {
+  opacity: 0;
+}
+.slot[data-face="problem"][data-peek] .af {
+  opacity: 1;
+  transform: none;
+}
+
+/* connector diagram */
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.wires path {
+  fill: none;
+  stroke: var(--sky-300);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  opacity: 0;
+  transition: opacity 0.35s ease, stroke 0.35s ease;
+}
+.stage[data-phase="diag"] .wires path {
+  opacity: 1;
+  animation: flow 0.9s linear infinite;
+}
+.stage[data-phase="solved"] .wires path {
+  opacity: 1;
+  stroke: var(--sky-100);
+  stroke-dasharray: none;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 5px #fff, 0 6px 16px -4px rgba(0, 36, 107, 0.33);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.stage[data-wired][data-phase="diag"] .hub,
+.stage[data-wired][data-phase="solved"] .hub {
+  opacity: 1;
+  transform: none;
+}
+.hub::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--sky-300);
+  opacity: 0;
+}
+.stage[data-phase="diag"] .hub::after {
+  animation: ring 1.2s ease-out infinite;
+}
+@keyframes ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* faces */
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  padding: 14px;
+  transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.head {
+  display: block;
+}
+.who {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-text);
+}
+.ttl {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+  margin-top: 6px;
+}
+.dsc {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted-text);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+/* problem face */
+.bf {
+  background: var(--background);
+  border: 1px dashed var(--line2);
+}
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--problem);
+  font-size: 11px;
+  font-weight: 600;
+}
+.flag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--problem);
+}
+
+/* solved face */
+.af {
+  background: #fff;
+  border: 1px solid var(--line2);
+  box-shadow: inset 3px 0 0 var(--accent-text);
+}
+.tagp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sky-50);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.tagp svg {
+  width: 13px;
+  height: 13px;
+  color: var(--accent-text);
+}
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 600;
+}
+.done svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* diagnosis face */
+.dg {
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line2);
+  box-shadow: 0 8px 20px -6px rgba(0, 36, 107, 0.2);
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chipIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.chipIcon svg {
+  width: 13px;
+  height: 13px;
+}
+.chip small {
+  color: var(--muted-text);
+  font-weight: 500;
+  font-size: 12.5px;
+}
+
+/* face states */
+.bf,
+.dg,
+.af {
+  opacity: 0;
+}
+.slot[data-face="problem"] .bf {
+  opacity: 1;
+}
+.slot[data-face="diag"] .bf {
+  opacity: 0.5;
+  filter: blur(2px);
+}
+.slot[data-face="diag"] .dg {
+  opacity: 1;
+}
+.slot[data-face="solved"] .af {
+  opacity: 1;
+}
+.slot[data-face="problem"] .af,
+.slot[data-face="diag"] .af {
+  transform: translateY(4px);
+}
+.slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 35%, var(--sky-100) 50%, transparent 65%);
+  background-size: 300% 100%;
+}
+.slot[data-face="diag"]::after {
+  animation: sweep 0.8s ease forwards;
+}
+@keyframes sweep {
+  0% {
+    opacity: 0.9;
+    background-position: 100% 0;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0 0;
+  }
+}
+
+/* mini previews */
+.vz {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.bub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--sky-50);
+  border: 1px solid var(--line);
+}
+.tk {
+  color: var(--accent-text);
+  letter-spacing: -0.25em;
+  padding-right: 3px;
+}
+.muted {
+  color: var(--muted-text);
+  font-weight: 500;
+}
+.ts {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line2);
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted-text);
+  font-weight: 500;
+}
+.ts[data-on] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.brw {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  color: var(--muted-text);
+  font-weight: 500;
+}
+.brwDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dot-off);
+  display: inline-block;
+  margin-right: -3px;
+}
+.pill {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sky-50);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.bar {
+  flex: 1;
+  max-width: 70px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.bar b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent-text);
+  transition: width 0.8s ease 0.15s;
+}
+.slot[data-face="solved"] .bar b,
+.slot[data-face="problem"][data-peek] .bar b {
+  width: 100%;
+}
+.ok {
+  color: var(--ok);
+}
+.sp {
+  width: 64px;
+  height: 20px;
+  flex: none;
+}
+.sp path {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  transition: stroke-dashoffset 1s ease 0.15s;
+}
+.slot[data-face="solved"] .sp path,
+.slot[data-face="problem"][data-peek] .sp path {
+  stroke-dashoffset: 0;
+}
+
+/* rail */
+.rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 14px;
+  padding: 14px 4px 4px;
+  border-top: 1px solid var(--line);
+}
+.track {
+  position: absolute;
+  left: 16.7%;
+  right: 16.7%;
+  top: 27px;
+  height: 2px;
+  background: var(--track);
+}
+.track b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ink);
+  transition: width 0.6s ease;
+}
+.rail[data-step="2"] .track b {
+  width: 50%;
+}
+.rail[data-step="3"] .track b {
+  width: 100%;
+}
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  border-radius: 8px;
+}
+.step:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.n {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--dot-off);
+  color: var(--muted-text);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: all 0.3s;
+}
+.sl {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-text);
+  text-align: center;
+  transition: color 0.3s;
+}
+.step[data-state="on"] .n {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--sky-50);
+}
+.step[data-state="on"] .sl {
+  color: var(--ink);
+  font-weight: 600;
+}
+.step[data-state="past"] .n {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.step[data-state="past"] .sl {
+  color: var(--text);
+}
+
+/* phone */
+@media (max-width: 639px) {
+  .stage {
+    padding: 12px;
+  }
+  .lbl {
+    display: none;
+  }
+  .lblM,
+  .mb {
+    display: inline;
+  }
+  .dk {
+    display: none !important;
+  }
+  .slots {
+    gap: 10px 24px;
+  }
+  .slot {
+    height: 118px;
+  }
+  .face {
+    padding: 11px;
+  }
+  .dsc,
+  .flag,
+  .done {
+    display: none;
+  }
+  .ttl {
+    font-size: 13px;
+  }
+  .hub {
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    font-size: 12px;
+    box-shadow: 0 0 0 4px #fff;
+  }
+  .vz {
+    font-size: 10.5px;
+    height: 22px;
+  }
+  .vz .muted,
+  .ts:not([data-on]) {
+    display: none;
+  }
+  .bub {
+    padding: 0 7px;
+    height: 22px;
+  }
+  .sp {
+    width: 44px;
+  }
+  .chip {
+    font-size: 11.5px;
+    height: 30px;
+    padding-right: 10px;
+  }
+  .chip small {
+    display: none;
+  }
+  .sl {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .slot,
+  .hub,
+  .track b,
+  .n,
+  .sl,
+  .bar b,
+  .sp path,
+  .wires path,
+  .seg button {
+    transition: none;
+  }
+  .slot[data-face="diag"]::after,
+  .wires path,
+  .hub::after {
+    animation: none !important;
+  }
+  .slot[data-face="diag"] .bf {
+    filter: none;
+  }
+}
+
+/* very narrow phones (360px class): keep the top row inside the card */
+@media (max-width: 379px) {
+  .top {
+    gap: 6px;
+    padding: 0 0 12px;
+  }
+  .t {
+    gap: 6px;
+  }
+  .hint {
+    padding: 0 7px;
+  }
+  .seg {
+    padding: 2px;
+  }
+  .seg button {
+    padding: 0 9px;
+  }
+  .chip {
+    gap: 4px;
+    padding: 0 7px 0 4px;
+    font-size: 11px;
+  }
+  .chipIcon {
+    width: 20px;
+    height: 20px;
+  }
+  .chipIcon svg {
+    width: 11px;
+    height: 11px;
+  }
+}

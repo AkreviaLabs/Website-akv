@@ -1,0 +1,427 @@
+/* How it works: ported from the approved mockup (how-it-works-stack-2.html).
+   Root font-size is 112.5%, so sizes are in px to match the mockup. */
+
+.panel {
+  --ok-soft: color-mix(in srgb, var(--ok) 10%, #fff);
+  --gap: 52px;
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 36px 48px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0, 36, 107, 0.04), 0 20px 40px -20px rgba(0, 36, 107, 0.15);
+  color: var(--text);
+  text-align: left;
+}
+
+/* isometric stack (decorative; the list carries the content) */
+.scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 460px;
+  perspective: 1600px;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: 40px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sky-50);
+}
+.iso {
+  position: relative;
+  z-index: 1;
+  width: 320px;
+  height: 320px;
+  transform-style: preserve-3d;
+  transform: rotateX(50deg) rotateZ(-34deg) translateZ(-80px);
+}
+.layer {
+  --lift: 0px;
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  border: 1.5px solid rgba(0, 36, 107, 0.1);
+  background: rgba(255, 255, 255, 0.85);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--i) * var(--gap) + var(--lift)));
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.35s,
+    box-shadow 0.35s,
+    opacity 0.35s;
+}
+.tag {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--muted-foreground);
+  opacity: 0.45;
+}
+.art {
+  position: absolute;
+  inset: 46px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.3s ease 0.12s;
+}
+.layer[data-state="below"] {
+  opacity: 0.8;
+}
+/* outline only, so the active layer's picture shows through at full colour */
+/* Layers above the active one lift away and fade to a faint outline,
+   so their edges never cut across the active layer's picture. */
+.layer[data-state="above"] {
+  --lift: 96px;
+  background: transparent;
+  border-color: rgba(0, 36, 107, 0.09);
+  /* Only the back edges stay visible; the front edges fade out before they
+     reach the active layer. This is a mask, not a visible gradient. */
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, #000 14%, transparent 42%);
+  mask-image: linear-gradient(135deg, #000 0%, #000 14%, transparent 42%);
+}
+.layer[data-state="above"] .tag {
+  opacity: 0.18;
+}
+.layer[data-state="on"] {
+  --lift: 30px;
+  border-color: var(--ink);
+  background: #fff;
+  box-shadow: 0 34px 40px -20px rgba(0, 36, 107, 0.27);
+}
+.layer[data-state="on"] .art {
+  opacity: 1;
+}
+.layer[data-state="on"] .tag {
+  opacity: 1;
+  color: var(--accent-text);
+}
+
+/* art: few words, large, so it reads at an angle */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.sel {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.ok {
+  background: var(--ok-soft);
+  border-color: var(--ok-soft);
+  color: var(--ok);
+}
+.soft {
+  justify-content: flex-start;
+  background: var(--sky-50);
+  border-color: var(--sky-50);
+  color: var(--ink);
+  font-weight: 500;
+}
+.rowp {
+  display: flex;
+  gap: 8px;
+}
+.approve {
+  margin-top: 4px;
+}
+.bars {
+  display: grid;
+  gap: 10px;
+}
+.bars div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.bars b {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--sky-100);
+}
+.bars b.strong {
+  background: var(--ink);
+}
+.ticks {
+  display: grid;
+  gap: 7px;
+}
+.ticks span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ticks i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-style: normal;
+  font-size: 12px;
+}
+.ticks span.pending {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.ticks span.pending i {
+  background: var(--sky-50);
+  color: var(--accent-text);
+}
+.chart {
+  width: 100%;
+  height: 70px;
+}
+.chart path {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* step list (the real content; buttons for keyboard) */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+.step {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  width: 100%;
+  padding: 18px 0 20px;
+  cursor: pointer;
+}
+.step:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.n {
+  padding-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition: color 0.3s;
+}
+.title {
+  display: block;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  transition: color 0.3s;
+}
+.body {
+  display: block;
+  margin-top: 6px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.get,
+.gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  margin-top: 10px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.get {
+  margin-right: 6px;
+  background: var(--sky-50);
+  color: var(--ink);
+}
+.getLabel {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.gate {
+  border: 1px dashed var(--accent-text);
+  color: var(--accent-text);
+}
+.prog {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 2px;
+  background: var(--accent-text);
+}
+.panel[data-mode="manual"] .prog,
+.panel[data-mode="idle"] .prog {
+  display: none;
+}
+.item[data-active] .n {
+  color: var(--accent-text);
+}
+.item[data-active] .title {
+  color: var(--ink);
+}
+.item[data-active] .body {
+  color: var(--text);
+}
+.item:not([data-active]) .get,
+.item:not([data-active]) .gate {
+  opacity: 0.9;
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+/* tablet: one column, stack above the list */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 24px 40px 32px;
+  }
+}
+
+/* phone */
+@media (max-width: 639px) {
+  .panel {
+    --gap: 26px;
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 8px 18px 22px;
+  }
+  .layer[data-state="above"] {
+    --lift: 54px;
+  }
+  .scene {
+    height: 280px;
+    padding-top: 44px;
+  }
+  .scene::after {
+    bottom: 24px;
+    height: 22px;
+  }
+  .iso {
+    width: 190px;
+    height: 190px;
+    transform: rotateX(50deg) rotateZ(-34deg) translateZ(-40px);
+  }
+  .layer {
+    border-radius: 16px;
+  }
+  .tag {
+    top: 10px;
+    left: 12px;
+    font-size: 10px;
+  }
+  .art {
+    inset: 28px 12px 12px;
+    gap: 6px;
+  }
+  .pill {
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+  .rowp {
+    gap: 4px;
+  }
+  .bars {
+    gap: 6px;
+  }
+  .bars div {
+    grid-template-columns: 42px 1fr;
+    font-size: 9.5px;
+  }
+  .bars b {
+    height: 9px;
+  }
+  .ticks span {
+    font-size: 11px;
+  }
+  .ticks i {
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+  }
+  .chart {
+    height: 40px;
+  }
+  .step {
+    grid-template-columns: 32px 1fr;
+    padding: 14px 0 16px;
+  }
+  .title {
+    font-size: 17px;
+  }
+  .body {
+    font-size: 14.5px;
+  }
+  .cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .cta > a {
+    height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .art,
+  .n,
+  .title {
+    transition: none;
+  }
+}

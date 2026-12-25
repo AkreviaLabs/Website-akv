@@ -1,12 +1,12 @@
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { Hero } from "@/components/sections/hero";
-import { EngineeringStatement } from "@/components/sections/engineering-statement";
-import { WhatWeBuild } from "@/components/sections/what-we-build";
-import { OfflineFirst } from "@/components/sections/offline-first";
-import { HowWeWork } from "@/components/sections/how-we-work";
-import { Technology } from "@/components/sections/technology";
-import { Faq } from "@/components/sections/faq";
+import { Reveal } from "@/components/ui/reveal";
+import { CtaBand } from "@/components/sections/cta-band";
+import { Hero } from "@/components/home/hero";
+import { OurWork } from "@/components/home/our-work";
+import { WhatWeBuild } from "@/components/home/what-we-build";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { HomeFaq } from "@/components/home/home-faq";
 
 export default function Home() {
   return (
@@ -14,12 +14,19 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <EngineeringStatement />
-        <WhatWeBuild />
-        <OfflineFirst />
-        <HowWeWork />
-        <Technology />
-        <Faq />
+        <Reveal>
+          <OurWork />
+        </Reveal>
+        <Reveal>
+          <WhatWeBuild />
+        </Reveal>
+        <Reveal>
+          <HowItWorks />
+        </Reveal>
+        <Reveal>
+          <HomeFaq />
+        </Reveal>
+        <CtaBand source="home-closing" />
       </main>
       <Footer />
     </>
