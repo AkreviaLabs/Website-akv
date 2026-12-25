@@ -43,3 +43,7 @@ next-env.d.ts
 
 # brainstorm mockups
 .superpowers/
+docs/superpowers/plans
+
+# logo drafts (not finalised, keep local)
+brand-drafts/
