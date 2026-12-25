@@ -1,76 +1,60 @@
-import { ImageResponse } from 'next/og';
- 
-export const runtime = 'edge';
- 
-export const alt = 'Akrevia — Software built with precision';
+import { ImageResponse } from "next/og";
+import { site } from "@/data/site";
+
+const [headBefore, headAfter] = site.hero.headline.split(site.hero.highlight);
+
+export const alt = "Akrevia | Software that makes running your business easier";
 export const size = {
   width: 1200,
   height: 630,
 };
- 
-export const contentType = 'image/png';
- 
+export const contentType = "image/png";
+
 export default async function Image() {
   return new ImageResponse(
     (
       <div
         style={{
-          background: '#f7f7f5',
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '80px',
+          background: "#F6F8FD",
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "80px",
+          color: "#00246B",
         }}
       >
         <div
           style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            border: '2px solid #dcdcd7',
-            width: '100%',
-            height: '100%',
-            backgroundColor: '#ffffff',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.05)',
+            display: "flex",
+            fontSize: 44,
+            fontWeight: 500,
+            letterSpacing: "-0.02em",
           }}
         >
-          <div
-            style={{
-              fontSize: 80,
-              fontWeight: 800,
-              fontFamily: 'monospace',
-              letterSpacing: '0.14em',
-              color: '#111111',
-              marginBottom: 40,
-            }}
-          >
-            AKREVIA
-          </div>
-          <div
-            style={{
-              fontSize: 40,
-              color: '#666666',
-              textAlign: 'center',
-              maxWidth: '800px',
-            }}
-          >
-            Software engineering studio building reliable web, mobile, and backend systems.
-          </div>
-          
-          <div style={{ display: 'flex', marginTop: 60, gap: '20px' }}>
-             <div style={{ padding: '10px 20px', background: '#1e9e5a', color: 'white', fontSize: 24, borderRadius: '4px' }}>Offline-first</div>
-             <div style={{ padding: '10px 20px', background: '#ececE8', color: '#111', fontSize: 24, borderRadius: '4px' }}>Next.js</div>
-             <div style={{ padding: '10px 20px', background: '#ececE8', color: '#111', fontSize: 24, borderRadius: '4px' }}>Backend Systems</div>
-          </div>
+          Akrevia
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            fontSize: 84,
+            fontWeight: 500,
+            letterSpacing: "-0.035em",
+            lineHeight: 1.08,
+            maxWidth: 980,
+          }}
+        >
+          <span style={{ marginRight: 20 }}>{headBefore.trim()}</span>
+          <span style={{ background: "#CADCFC", padding: "0 14px" }}>{site.hero.highlight}</span>
+          <span style={{ marginLeft: 20 }}>{headAfter.trim()}</span>
+        </div>
+        <div style={{ display: "flex", fontSize: 28, color: "#45547A" }}>
+          akrevia.in
         </div>
       </div>
     ),
-    {
-      ...size,
-    }
+    { ...size },
   );
 }
