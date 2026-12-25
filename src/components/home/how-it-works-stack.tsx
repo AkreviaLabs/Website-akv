@@ -5,7 +5,7 @@ import type { HowStep } from "@/data/how-it-works";
 import { HowItWorksArt } from "./how-it-works-art";
 import styles from "./how-it-works.module.css";
 
-/** How long each step stays active while the section plays through once. */
+/** How long each step stays active while the section loops through the steps. */
 export const STEP_MS = 6000;
 /** Longest frame counted, so a background tab coming back does not skip steps. */
 const MAX_FRAME_MS = 64;
@@ -42,19 +42,24 @@ export function HowItWorksStack({ steps, children }: { steps: readonly HowStep[]
   const progRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const played = useRef(false);
   const paused = useRef(false);
+  const visible = useRef(false);
+  const startStep = useRef(0);
+  const [runId, setRunId] = useState(0);
 
-  // First play: once, when the panel is at least half in view. Reduced motion never plays.
+  // Starts looping the first time the panel is at least half in view, and pauses
+  // whenever it is off screen. Reduced motion never plays.
   useEffect(() => {
-    if (reduced || played.current) return;
+    if (reduced) return;
     const el = panelRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (played.current) return;
-        if (!entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.49)) return;
-        played.current = true;
-        io.disconnect();
-        setMode("playing");
+        const inView = entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.49);
+        visible.current = inView;
+        if (inView && !played.current) {
+          played.current = true;
+          setMode("playing");
+        }
       },
       { threshold: 0.5 },
     );
@@ -62,11 +67,12 @@ export function HowItWorksStack({ steps, children }: { steps: readonly HowStep[]
     return () => io.disconnect();
   }, [reduced]);
 
-  // The play-through: one frame loop, the active line fills over STEP_MS, then the next step.
+  // The loop: the active line fills over STEP_MS, then the next step; after the last
+  // step it starts again from the first. Paused on hover and while off screen.
   useEffect(() => {
     if (mode !== "playing" || reduced) return;
     const count = steps.length;
-    let step = 0;
+    let step = startStep.current;
     let elapsed = 0;
     let last = Date.now();
     let frame = 0;
@@ -78,17 +84,13 @@ export function HowItWorksStack({ steps, children }: { steps: readonly HowStep[]
       const now = Date.now();
       const dt = Math.min(now - last, MAX_FRAME_MS);
       last = now;
-      if (!paused.current) {
+      if (!paused.current && visible.current) {
         elapsed += dt;
         const k = Math.min(1, elapsed / STEP_MS);
         setWidth(step, k);
         if (k >= 1) {
-          if (step === count - 1) {
-            setMode("done");
-            return;
-          }
           setWidth(step, 0);
-          step += 1;
+          step = (step + 1) % count;
           elapsed = 0;
           setActive(step);
         }
@@ -97,15 +99,22 @@ export function HowItWorksStack({ steps, children }: { steps: readonly HowStep[]
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [mode, reduced, steps.length]);
+  }, [mode, reduced, steps.length, runId]);
 
+  // Clicking a step jumps to it; the loop carries on from there (no autoplay with reduced motion).
   const choose = (i: number) => {
     played.current = true;
     progRefs.current.forEach((el) => {
       if (el) el.style.width = "0%";
     });
-    setMode("manual");
     setActive(i);
+    if (reduced) {
+      setMode("manual");
+      return;
+    }
+    startStep.current = i;
+    setMode("playing");
+    setRunId((r) => r + 1);
   };
 
   return (

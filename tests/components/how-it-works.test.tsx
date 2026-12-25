@@ -43,6 +43,15 @@ function fireIntersect() {
   });
 }
 
+function fireLeave() {
+  act(() => {
+    ioCallback?.(
+      [{ isIntersecting: false, intersectionRatio: 0 } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+  });
+}
+
 function advance(ms: number) {
   act(() => {
     vi.advanceTimersByTime(ms);
@@ -101,33 +110,48 @@ test("step 1 active before playing", () => {
   expect(stepButton(0)).toHaveAttribute("aria-current", "step");
 });
 
-test("plays through once and rests on step 4", () => {
+test("loops back to step 1 after step 4 and keeps going", () => {
   render(<HowItWorks />);
   fireIntersect();
   advance(6000 + 50);
   expect(stepButton(1)).toHaveAttribute("aria-current", "step");
   advance(3 * 6000);
-  expect(stepButton(3)).toHaveAttribute("aria-current", "step");
-  advance(20000);
-  expect(stepButton(3)).toHaveAttribute("aria-current", "step");
+  expect(stepButton(0)).toHaveAttribute("aria-current", "step");
+  advance(6000);
+  expect(stepButton(1)).toHaveAttribute("aria-current", "step");
 });
 
-test("plays only once", () => {
+test("coming back into view does not restart from step 1", () => {
   render(<HowItWorks />);
   fireIntersect();
-  advance(30000);
+  advance(6000 + 50);
   fireIntersect();
-  advance(7000);
-  expect(stepButton(3)).toHaveAttribute("aria-current", "step");
+  advance(100);
+  expect(stepButton(1)).toHaveAttribute("aria-current", "step");
 });
 
-test("click stops autoplay", () => {
+test("pauses while off screen and resumes where it left off", () => {
+  render(<HowItWorks />);
+  fireIntersect();
+  advance(1000);
+  fireLeave();
+  advance(30000);
+  expect(stepButton(0)).toHaveAttribute("aria-current", "step");
+  fireIntersect();
+  advance(5100);
+  expect(stepButton(1)).toHaveAttribute("aria-current", "step");
+});
+
+test("clicking a step jumps to it and the loop carries on from there", () => {
   render(<HowItWorks />);
   fireIntersect();
   advance(1000);
   click(stepButton(2));
-  advance(30000);
   expect(stepButton(2)).toHaveAttribute("aria-current", "step");
+  advance(6000 + 50);
+  expect(stepButton(3)).toHaveAttribute("aria-current", "step");
+  advance(6000);
+  expect(stepButton(0)).toHaveAttribute("aria-current", "step");
 });
 
 test("reduced motion: no autoplay", () => {
@@ -195,22 +219,23 @@ test("step buttons announce their chips", () => {
   expect(stepButton(0)).toHaveAccessibleName(expect.stringContaining("A free 30-minute call"));
 });
 
-test("after the play-through, step 4's line is full and the panel is done", () => {
+test("the active step's line fills while it plays", () => {
   const { container } = render(<HowItWorks />);
   fireIntersect();
-  advance(4 * 6000 + 500);
-  expect(container.querySelector("[data-panel]")).toHaveAttribute("data-mode", "done");
+  advance(3000);
   const lines = container.querySelectorAll("li > span[aria-hidden='true']");
-  expect((lines[3] as HTMLElement).style.width).toBe("100%");
-  expect((lines[0] as HTMLElement).style.width).toBe("0%");
+  const w = parseFloat((lines[0] as HTMLElement).style.width);
+  expect(w).toBeGreaterThan(40);
+  expect(w).toBeLessThan(60);
 });
 
-test("a manual choice hides the progress lines", () => {
+test("reduced motion: clicking switches steps without playing", () => {
+  mockMatchMedia(["prefers-reduced-motion"]);
   const { container } = render(<HowItWorks />);
-  fireIntersect();
-  advance(1000);
   click(stepButton(2));
   expect(container.querySelector("[data-panel]")).toHaveAttribute("data-mode", "manual");
+  advance(30000);
+  expect(stepButton(2)).toHaveAttribute("aria-current", "step");
 });
 
 test("unmount cleans up", () => {

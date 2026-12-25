@@ -48,8 +48,8 @@ Under the list: **Book a free 30-min call** (existing `BookCallLink`, primary, `
 ## Behaviour
 
 - Server render and no-JS: step 1 active, every step readable.
-- When the panel is at least 50% in view: play steps 1 → 4 once, 6s each, with the line filling under the active step. It rests on step 4 with its line full and never loops.
-- Clicking a step stops autoplay and shows that step (no progress line after a manual choice).
+- When the panel is first at least 50% in view, it starts looping through the steps, 6s each, with the line filling under the active step. After step 4 it returns to step 1. It pauses while the panel is off screen and resumes where it left off. (Changed from "play once" at the founder's request.)
+- Clicking a step jumps to it, and the loop carries on from that step.
 - Hovering the panel pauses autoplay on hover-capable devices.
 - `prefers-reduced-motion`: no autoplay, no lift or fade animation. Clicking still switches steps.
 
