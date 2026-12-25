@@ -1,13 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
-import { useMounted } from "@/lib/use-mounted";
+import { motion } from "motion/react";
 
-const variants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-};
-
+// Always renders the same motion.div (no render-time branch) so SSR and
+// hydration match. Reduced-motion and no-JS users get the final state from
+// CSS (`[data-reveal]` overrides in globals.css and a <noscript> style).
 export function Reveal({
   children,
   delay = 0,
@@ -17,18 +14,14 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
-  const mounted = useMounted();
-  const reducedMotionPref = useReducedMotion();
-  const reduceMotion = mounted && reducedMotionPref;
-
   return (
     <motion.div
+      data-reveal
       className={className}
-      initial={reduceMotion ? "show" : "hidden"}
-      whileInView="show"
-      viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-      variants={variants}
-      transition={{ delay }}
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, ease: "easeOut", delay }}
+      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
     >
       {children}
     </motion.div>

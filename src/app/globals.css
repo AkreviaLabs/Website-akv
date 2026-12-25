@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -34,85 +32,67 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-body: var(--text);
+  --color-sky-50: var(--sky-50);
+  --color-ok: var(--ok);
+  --color-problem: var(--problem);
+  --color-sky-100: var(--sky-100);
+  --color-sky-300: var(--sky-300);
+  --color-accent-text: var(--accent-text);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-ink-button: var(--ink-button);
+  --color-ink-button-foreground: var(--ink-button-foreground);
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) * 1.5);
   --radius-xl: calc(var(--radius) * 2);
   --radius-2xl: calc(var(--radius) * 2.5);
-  --animate-orbit: orbit calc(var(--duration)*1s) linear infinite;
-  @keyframes orbit {
-  0% {
-    transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
-    }
-  100% {
-    transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
-    }
-  }
 }
 
 /*
-  Akrevia brand tokens.
-  Warm off-white surface, near-black ink, one restrained technical
-  accent (signal green — used for status/active states only).
+  Akrevia brand tokens: palette C, light only.
 */
 :root {
-  --background: #f7f7f5;
-  --foreground: #111111;
-  --card: #f7f7f5;
-  --card-foreground: #111111;
+  --background: #f6f8fd;
+  --foreground: #00246b;
+  --card: #ffffff;
+  --card-foreground: #00246b;
   --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #111111;
-  --primary-foreground: #f7f7f5;
-  --secondary: #ececE8;
-  --secondary-foreground: #111111;
-  --muted: #ececE8;
-  --muted-foreground: #666666;
-  --accent: #1e9e5a;
-  --accent-foreground: #f7f7f5;
+  --popover-foreground: #00246b;
+  --primary: #00246b;
+  --primary-foreground: #ffffff;
+  --secondary: #cadcfc;
+  --secondary-foreground: #00246b;
+  --muted: #cadcfc;
+  --muted-foreground: #45547a;
+  --accent: #2f63c9;
+  --accent-foreground: #ffffff;
   --destructive: #b3401f;
-  --border: #dcdcd7;
-  --input: #dcdcd7;
-  --ring: #1e9e5a;
-  --radius: 0.25rem;
-  --sidebar: #f7f7f5;
-  --sidebar-foreground: #111111;
-  --sidebar-primary: #111111;
-  --sidebar-primary-foreground: #f7f7f5;
-  --sidebar-accent: #ececE8;
-  --sidebar-accent-foreground: #111111;
-  --sidebar-border: #dcdcd7;
-  --sidebar-ring: #1e9e5a;
-}
+  --border: rgba(0, 36, 107, 0.14);
+  --input: rgba(0, 36, 107, 0.14);
+  --ring: #2f63c9;
+  --radius: 0.5rem;
+  --sidebar: #f6f8fd;
+  --sidebar-foreground: #00246b;
+  --sidebar-primary: #00246b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #cadcfc;
+  --sidebar-accent-foreground: #00246b;
+  --sidebar-border: rgba(0, 36, 107, 0.14);
+  --sidebar-ring: #2f63c9;
 
-/* Opt-in dark surface for individual sections (hero panel, team, footer). */
-.dark {
-  --background: #111111;
-  --foreground: #f7f7f5;
-  --card: #161616;
-  --card-foreground: #f7f7f5;
-  --popover: #161616;
-  --popover-foreground: #f7f7f5;
-  --primary: #f7f7f5;
-  --primary-foreground: #111111;
-  --secondary: #1c1c1c;
-  --secondary-foreground: #f7f7f5;
-  --muted: #1c1c1c;
-  --muted-foreground: #9a9a94;
-  --accent: #35d07f;
-  --accent-foreground: #111111;
-  --destructive: #e0684a;
-  --border: rgba(247, 247, 245, 0.12);
-  --input: rgba(247, 247, 245, 0.16);
-  --ring: #35d07f;
-  --sidebar: #111111;
-  --sidebar-foreground: #f7f7f5;
-  --sidebar-primary: #f7f7f5;
-  --sidebar-primary-foreground: #111111;
-  --sidebar-accent: #1c1c1c;
-  --sidebar-accent-foreground: #f7f7f5;
-  --sidebar-border: rgba(247, 247, 245, 0.12);
-  --sidebar-ring: #35d07f;
+  --text: #1b2847;
+  --sky-50: #eef3fd;
+  --ok: #15803d;
+  --problem: #c2410c;
+  --sky-100: #cadcfc;
+  --sky-300: #8ab6f9;
+  --accent-text: #2f63c9;
+  --ink: #00246b;
+  --on-ink: #f6f8fd;
+  --ink-button: #8ab6f9;
+  --ink-button-foreground: #00163f;
 }
 
 @layer base {
@@ -127,28 +107,16 @@
     /* Bumps every rem-based text size (nearly all body copy/labels) up ~12%. */
     font-size: 112.5%;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Smooth, cheap (paint-only) crossfade when the theme toggles. */
-  * {
-    transition-property: background-color, border-color, color, fill, stroke;
-    transition-duration: 200ms;
-    transition-timing-function: ease;
+  /* In-page jumps (e.g. "Back to top") glide; route changes still jump,
+     because the root <html> carries data-scroll-behavior="smooth". */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
 @layer utilities {
-  /* Faint precision grid used behind hero / signature sections.
-     Named grid-overlay (not bg-grid) so tailwind-merge never treats it
-     as conflicting with an actual bg-* color utility on the same element. */
-  .grid-overlay {
-    background-image:
-      linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
   .text-balance {
     text-wrap: balance;
   }
@@ -171,4 +139,15 @@
   .animate-marquee {
     animation: none;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.hl-marker {
+  background: linear-gradient(transparent 60%, var(--sky-100) 60%, var(--sky-100) 90%, transparent 90%);
 }

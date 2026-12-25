@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
@@ -17,24 +16,25 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://akrevia.in"),
   title: {
-    default: "Akrevia — Software built with precision.",
-    template: "%s — Akrevia",
+    default: "Akrevia | Software that makes running your business easier",
+    template: "%s | Akrevia",
   },
   description:
-    "Akrevia is a software engineering studio in Delhi building reliable web, mobile, and backend systems — including offline-first tools for field teams working with unreliable connectivity.",
+    "Akrevia builds websites, apps, automation and custom tools for businesses in India. Tell us the problem and you'll speak with an engineer who works out what to build.",
   keywords: [
     "Akrevia",
-    "software engineering studio",
-    "offline-first software",
     "custom software development India",
-    "React Native development",
-    "backend systems engineering",
+    "business automation",
+    "website development Delhi",
+    "mobile app development India",
+    "MVP development",
+    "AI for business",
   ],
   authors: [{ name: "Akrevia Labs LLP" }],
   openGraph: {
-    title: "Akrevia — Software built with precision.",
+    title: "Akrevia | Software that makes running your business easier",
     description:
-      "Reliable web, mobile, and backend systems for businesses that need software to work in the real world.",
+      "Websites, apps, automation and custom tools. You tell us the problem, we work out what to build and build it.",
     url: "https://akrevia.in",
     siteName: "Akrevia",
     locale: "en_IN",
@@ -42,30 +42,29 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Akrevia — Software built with precision.",
+    title: "Akrevia | Software that makes running your business easier",
     description:
-      "Reliable web, mobile, and backend systems for businesses that need software to work in the real world.",
+      "Websites, apps, automation and custom tools. You tell us the problem, we work out what to build and build it.",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
-  ],
+  themeColor: "#F6F8FD",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
-        </ThemeProvider>
+        <div id="top" aria-hidden className="absolute top-0 left-0 h-px w-px" />
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        {children}
         <Analytics />
       </body>
     </html>
